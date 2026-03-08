@@ -1,73 +1,84 @@
-# Class D Audio Amplifier for Low-Level Signals
+# 🔊 Class D Audio Amplifier for Low-Level Signals
 
+A high-efficiency switched-mode audio amplifier designed to boost low-level signals — such as stethoscope output or line-level audio — using PWM switching and an H-bridge power stage. Built and validated entirely on breadboard using discrete analog components.
 
-## Overview
-This project implements a Class D audio amplifier for amplifying low-level audio signals such as stethoscope output or general audio sources. The design follows a three-stage architecture using PWM switching and an H-bridge power stage for efficient push-pull driving.
+---
 
-<img width="973" height="440" alt="image" src="https://github.com/user-attachments/assets/91c2cfab-11fc-4652-aab9-4701193682f1" />
-<img width="1116" height="472" alt="image" src="https://github.com/user-attachments/assets/e3b9a267-4628-4770-88f4-e45faa6ac330" />
-<img width="1301" height="353" alt="image" src="https://github.com/user-attachments/assets/01ae8e36-1b8c-4a31-a4ad-cfc7b6ecee86" />
+## 📸 Circuit & Waveforms
 
-## Architecture
+<img width="973" height="440" alt="Circuit schematic" src="https://github.com/user-attachments/assets/91c2cfab-11fc-4652-aab9-4701193682f1" />
+<img width="1116" height="472" alt="PWM and comparator waveforms" src="https://github.com/user-attachments/assets/e3b9a267-4628-4770-88f4-e45faa6ac330" />
+<img width="1301" height="353" alt="Output filtered signal" src="https://github.com/user-attachments/assets/01ae8e36-1b8c-4a31-a4ad-cfc7b6ecee86" />
 
+---
 
-### 1. PWM & Square Wave Generation  
+## 🧠 How It Works
 
--
- Converts input audio into PWM representation  
--
- Defines switching frequency for Class D operation  
--
- Forms the control signal for the power stage  
+Class D amplifiers achieve high efficiency by operating transistors as switches (fully ON or fully OFF) rather than in a linear region. The input audio is encoded as a PWM signal, amplified by the switching stage, then reconstructed by a low-pass filter — minimizing power lost as heat.
 
-### 2. Comparator Stage  
+---
 
--
- Generates inverted PWM signal  
--
- Ensures proper complementary drive  
--
- Prepares signals for H-bridge switching  
+## 🏗️ Architecture
 
-### 3. H-Bridge Power Stage  
+```
+Audio Input
+    │
+    ▼
+┌─────────────────────┐
+│  1. PWM Generation  │  ← Triangular wave carrier + audio input → comparator
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  2. Comparator      │  ← LM339 generates complementary PWM drive signals
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  3. H-Bridge Stage  │  ← Push-pull switching, bidirectional load current
+└────────┬────────────┘
+         │
+         ▼
+┌─────────────────────┐
+│  4. Output Filter   │  ← LC low-pass (156–625 Hz), summing stage
+└────────┬────────────┘
+         │
+         ▼
+    Speaker / Load
+```
 
--
- Provides push-pull current through the load  
--
- Enables high efficiency compared to linear amplifiers  
--
- Drives the speaker with bidirectional current flow  
+### Stage 1 — PWM Generation
+The audio input signal is compared against a high-frequency triangular carrier wave. The resulting pulse-width modulated signal encodes amplitude as duty cycle, forming the control signal for the power stage.
 
-### 4. Output Filter & Summing  
+### Stage 2 — Comparator Stage (LM339)
+The LM339 comparator produces complementary PWM outputs — one non-inverted, one inverted — ensuring that the high-side and low-side switches of the H-bridge are never ON simultaneously, preventing shoot-through.
 
--
- Band-limited reconstruction (156–625 Hz)  
--
- Removes high-frequency switching components  
--
- Final audio signal obtained at adder stage  
- 
+### Stage 3 — H-Bridge Power Stage (CD4007 + MCP6004)
+The H-bridge drives the speaker load with alternating current direction in sync with the PWM duty cycle. Push-pull operation allows the output to swing both above and below ground, and switching losses are far lower than a linear Class AB stage.
 
- ## Observations
+### Stage 4 — Output Filter & Summing
+A band-limited LC low-pass filter (passband: **156–625 Hz**) strips away the high-frequency switching components, reconstructing the original audio envelope. The final signal is obtained at the summing (adder) stage.
 
--
- Switching noise appears before filtering  
--
- Filter bandwidth directly affects audio clarity  
--
- Comparator propagation delay influences distortion  
--
- H-bridge reduces power dissipation significantly  
+---
 
- ## Tools Used
--
- Function Generator  
--
- Oscilloscope  
--
- Breadboard implementation  
--
- Basic analog components [MCP6004(opamp ic), LM339 comparator, CD6004 inverter etc)
+## 🔬 Observations
 
+| Observation | Details |
+|---|---|
+| **Switching noise** | Clearly visible on oscilloscope before the output filter; attenuated post-filter |
+| **Filter bandwidth** | Directly controls audio clarity — narrower BW reduces HF artifacts but cuts highs |
+| **Comparator delay** | Propagation delay in LM339 introduces slight dead-time distortion at higher frequencies |
+| **Power efficiency** | H-bridge switching stage dissipates significantly less heat than linear Class A/AB equivalents |
 
+---
 
+## 🧰 Components & Tools
+
+| Category | Details |
+|---|---|
+| **Op-Amp** | MCP6004 (quad op-amp, rail-to-rail) |
+| **Comparator** | LM339 |
+| **Inverter/Switch** | CD4007 (CMOS complementary pair) |
+| **Passive components** | Resistors, capacitors, inductor (output filter) |
+| **Instruments** | Function Generator, Oscilloscope |
+| **Build method** | Breadboard prototype |
