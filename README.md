@@ -47,16 +47,16 @@ Audio Input
     Speaker / Load
 ```
 
-### Stage 1 — PWM Generation
+### Stage 1 : PWM Generation
 The audio input signal is compared against a high-frequency triangular carrier wave. The resulting pulse-width modulated signal encodes amplitude as duty cycle, forming the control signal for the power stage.
 
-### Stage 2 — Comparator Stage (LM339)
+### Stage 2 : Comparator Stage (LM339)
 The LM339 comparator produces complementary PWM outputs — one non-inverted, one inverted — ensuring that the high-side and low-side switches of the H-bridge are never ON simultaneously, preventing shoot-through.
 
-### Stage 3 — H-Bridge Power Stage (CD4007 + MCP6004)
+### Stage 3 : H-Bridge Power Stage (CD4007 + MCP6004)
 The H-bridge drives the speaker load with alternating current direction in sync with the PWM duty cycle. Push-pull operation allows the output to swing both above and below ground, and switching losses are far lower than a linear Class AB stage.
 
-### Stage 4 — Output Filter & Summing
+### Stage 4 : Output Filter & Summing
 A band-limited LC low-pass filter (passband: **156–625 Hz**) strips away the high-frequency switching components, reconstructing the original audio envelope. The final signal is obtained at the summing (adder) stage.
 
 ---
