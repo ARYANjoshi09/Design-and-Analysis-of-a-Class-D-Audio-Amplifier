@@ -12,13 +12,13 @@ A high-efficiency switched-mode audio amplifier designed to boost low-level sign
 
 ---
 
-## 🧠 How It Works
+##  How It Works
 
 Class D amplifiers achieve high efficiency by operating transistors as switches (fully ON or fully OFF) rather than in a linear region. The input audio is encoded as a PWM signal, amplified by the switching stage, then reconstructed by a low-pass filter — minimizing power lost as heat.
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 Audio Input
